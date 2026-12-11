@@ -1,0 +1,45 @@
+{
+  "name": "plexsort",
+  "version": "1.0.0",
+  "description": "Interactive CLI that sorts movies and TV shows into Plex-friendly folders using TMDB",
+  "type": "module",
+  "bin": {
+    "plexsort": "bin/plexsort.js"
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/",
+    "start": "node bin/plexsort.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "plex",
+    "tmdb",
+    "movies",
+    "tv-shows",
+    "cli",
+    "media",
+    "rename"
+  ],
+  "author": "benediktschfr",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/benediktschfr/plexsort.git"
+  },
+  "homepage": "https://github.com/benediktschfr/plexsort#readme",
+  "bugs": {
+    "url": "https://github.com/benediktschfr/plexsort/issues"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.9.0",
+    "picocolors": "^1.1.1"
+  }
+}
