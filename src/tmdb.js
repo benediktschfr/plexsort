@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { t } from './i18n.js';
 import { normalize, queryString } from './parse.js';
 
 /**
@@ -14,7 +15,7 @@ const OTHER = { de: 'en', en: 'de' };
 
 export class UnauthorizedError extends Error {
   constructor() {
-    super('TMDB rejected the API key');
+    super(t('tmdb.rejected'));
   }
 }
 
@@ -35,7 +36,7 @@ export class Client {
     } catch (err) {
       // The raw error can contain the URL, and with it the API key.
       const reason = err?.cause?.code || err?.name || 'network error';
-      throw new Error(`cannot reach TMDB (${reason})`);
+      throw new Error(t('tmdb.unreachable', { reason }));
     }
   }
 
@@ -50,7 +51,7 @@ export class Client {
     );
     if (res.status === 401) throw new UnauthorizedError();
     if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`TMDB answered ${res.status} ${res.statusText}`);
+    if (!res.ok) throw new Error(t('tmdb.answered', { status: res.status, text: res.statusText }));
     return res.json();
   }
 
@@ -155,10 +156,10 @@ export class Client {
       }
     }
     file ||= m.posterPath;
-    if (!file) throw new Error('no poster available');
+    if (!file) throw new Error(t('tmdb.noPoster'));
 
     const r = await this.#fetch(this.imageUrl + file);
-    if (!r.ok) throw new Error(`poster download failed: ${r.status} ${r.statusText}`);
+    if (!r.ok) throw new Error(t('tmdb.posterFail', { status: r.status, text: r.statusText }));
     let ext = path.extname(file).toLowerCase();
     if (ext === '.jpeg' || ext === '') ext = '.jpg';
     return { data: Buffer.from(await r.arrayBuffer()), ext };

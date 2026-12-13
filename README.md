@@ -1,110 +1,136 @@
 # 🎬 plexsort
 
-A small interactive command line tool that sorts movies and TV shows into a [Plex](https://www.plex.tv/)-friendly structure.
+Ein kleines interaktives Kommandozeilenprogramm, das Filme und Serien in eine [Plex](https://www.plex.tv/)-freundliche Struktur sortiert.
 
-Drop your video files into a folder, run `plexsort` there, confirm the preview, and it moves and renames everything and downloads the posters.
+Videodateien in einen Ordner legen, dort `plexsort` starten, im Menü auswählen, die Vorschau bestätigen: plexsort verschiebt und benennt alles um und lädt die Poster herunter.
 
-## Features
+## Funktionen
 
-- Movies and TV shows, matched against [The Movie Database (TMDB)](https://www.themoviedb.org/)
-- Finds titles by their German or English name
-- Reads the title from the file's metadata, with the file name as a fallback
-- Takes unambiguous matches automatically, otherwise offers up to 5 results or a manual search
-- Shows a preview before anything is moved, where every entry can be corrected
-- German (default) or English names and episode titles
-- Downloads `poster.jpg` / `poster.png`: English by default, German for German-language productions
-- Never overwrites existing video files or posters
+- Hauptmenü: Filme suchen, Serien suchen, alles scannen, letzte Sortierung rückgängig machen, Ordner wechseln, Trockenlauf, API-Key und Sprache ändern
+- Filme und Serien, abgeglichen mit [The Movie Database (TMDB)](https://www.themoviedb.org/)
+- Findet Titel über den deutschen oder englischen Namen
+- Liest den Titel aus den Metadaten der Datei, mit dem Dateinamen als Ersatz
+- Eindeutige Treffer werden automatisch übernommen, sonst gibt es bis zu 5 Ergebnisse oder eine manuelle Suche
+- Durchnummerierte Staffeln: Liegen in einem Ordner wie `S02` Dateien wie `01.mkv` bis `15.mkv`, prüft plexsort bei TMDB, ob die Staffel genau so viele Folgen hat, und zeigt eine Tabelle „aktueller Name → neuer Name“
+- Unvollständige Staffeln (z. B. 5 von 12 Folgen) lassen sich nach Kontrolle der Tabelle ausdrücklich freigeben
+- Doppelfolgen (`S01E01-E02`) werden als `s01e01-e02` umbenannt, aber nur, wenn TMDB beide Folgen kennt
+- Untertitel (`.srt`, `.ass`, `.de.srt`, `.en.forced.srt` …) werden mit dem Video umbenannt und verschoben
+- Rückgängig-Protokoll der letzten 20 Sortierungen
+- Zusammenfassung am Ende (Filme, Serien, Folgen, Untertitel, Poster, Dauer)
+- Vorschau vor dem Verschieben, in der jeder Eintrag korrigiert werden kann
+- Deutsche (Standard) oder englische Titel und Folgennamen
+- Lädt `poster.jpg` / `poster.png`: Englisch als Standard, Deutsch bei deutschsprachigen Produktionen
+- Überschreibt nie vorhandene Videodateien oder Poster
 
-## Requirements
+## Voraussetzungen
 
-- [Node.js](https://nodejs.org/) 20 or newer
-- A free [TMDB API key](https://www.themoviedb.org/settings/api)
-- Optional: [`ffprobe`](https://ffmpeg.org/download.html) on your `PATH`, to read titles from file metadata
+- [Node.js](https://nodejs.org/) 20 oder neuer
+- Ein kostenloser [TMDB-API-Key](https://www.themoviedb.org/settings/api)
+- Optional: [`ffprobe`](https://ffmpeg.org/download.html) im `PATH`, um Titel aus den Metadaten zu lesen
 
-Developed on Windows. It uses no Windows-specific code, but macOS and Linux are untested.
+Entwickelt unter Windows. Der Code enthält nichts Windows-Spezifisches, macOS und Linux sind aber ungetestet.
 
 ## Installation
 
-Install it globally straight from GitHub:
+Global direkt von GitHub installieren:
 
 ```sh
 npm install -g github:benediktschfr/plexsort
 ```
 
-Then run `plexsort` in any folder. To update, run the same command again. To remove it: `npm uninstall -g plexsort`.
+Danach `plexsort` in einem beliebigen Ordner starten. Zum Aktualisieren denselben Befehl erneut ausführen, zum Entfernen: `npm uninstall -g plexsort`.
 
-Or try it once without installing:
+Oder einmalig ohne Installation ausprobieren:
 
 ```sh
 npx github:benediktschfr/plexsort
 ```
 
-## Usage
+## Benutzung
 
-Open a terminal in the folder you want to sort:
+Ein Terminal in dem Ordner öffnen, der sortiert werden soll:
 
 ```sh
-plexsort              # German names
-plexsort --lang en    # English names
+plexsort                    # aktueller Ordner, Titel auf Deutsch
+plexsort --lang en          # Titel auf Englisch
+plexsort D:\Downloads       # anderen Ordner sortieren
+plexsort --dry-run          # nur anzeigen, nichts verschieben
 ```
 
-On the first run, `plexsort` asks for your TMDB API key (either the API key or the read access token). It is stored in `%AppData%\plexsort\config.json` on Windows and in `~/.config/plexsort/config.json` elsewhere. Alternatively, set the `TMDB_API_KEY` environment variable.
+Es erscheint das Hauptmenü:
 
-> **Note:** Files are **moved**, not copied. Nothing happens until you choose **Apply** in the preview. There is no undo.
+- **Im Ordner nach Filmen suchen**
+- **Im Ordner nach Serien suchen**
+- **Filme und Serien scannen**
+- **API-Key ändern**
+- **Letzte Sortierung rückgängig machen**: schiebt Dateien und Untertitel zurück, löscht die geladenen Poster und leere Zielordner
+- **Ordner wechseln** und **Trockenlauf umschalten**
+- **Sprache der Titel ändern** (wird gespeichert)
+- **Hilfe** und **Beenden**
 
-In the preview you can, per entry:
+Beim ersten Sortieren fragt `plexsort` nach dem TMDB-API-Key (API-Key oder Read Access Token). Er wird unter Windows in `%AppData%\plexsort\config.json` gespeichert, sonst in `~/.config/plexsort/config.json`. Alternativ die Umgebungsvariable `TMDB_API_KEY` setzen.
 
-- choose another match or search manually (e.g. `Tenet 2020`)
-- switch between German and English names
-- switch the poster language
-- skip the entry
+> **Hinweis:** Dateien werden **verschoben**, nicht kopiert. Es passiert nichts, bevor du in der Vorschau **Ausführen** wählst. Rückgängig machen geht über das Menü, solange die Dateien noch an ihrem Zielort liegen.
 
-## Input
+In der Vorschau kannst du pro Eintrag:
 
-```
-my-folder/
-├── The.Man.from.Earth.2007.1080p.BluRay.mkv     ← movie: a loose video file
-└── Die Nanny/                                   ← show: a folder with season folders
-    ├── S01/
-    │   ├── nanny.S01E01.mkv
-    │   └── nanny.S1E2.mkv
-    └── S00/
-        └── nanny.S00E01.mkv                     ← special
-```
+- einen anderen Treffer wählen oder manuell suchen (z. B. `Tenet 2020`)
+- zwischen deutschen und englischen Namen wechseln
+- die Postersprache wechseln
+- den Eintrag überspringen
 
-- Season folders may be named `S01`, `S1`, `Season 1` or `Staffel 1`.
-- Episode files need `SxxExx` or `SxEx` in their name. The season number is taken from the file name.
-
-## Output
+## Eingabe
 
 ```
-my-folder/
-├── Movies/
+mein-ordner/
+├── The.Man.from.Earth.2007.1080p.BluRay.mkv     ← Film: lose Videodatei
+├── Die Nanny/                                   ← Serie: Ordner mit Staffelordnern
+│   ├── S01/
+│   │   ├── nanny.S01E01.mkv
+│   │   └── nanny.S1E2.mkv
+│   └── S02/                                     ← durchnummeriert: 01.mkv … 15.mkv
+│       ├── 01.mkv
+│       └── 02.mkv
+└── S03/                                         ← einzelne Staffel: der Serienname wird erfragt
+    ├── 1.mkv
+    └── 2.mkv
+```
+
+- Staffelordner dürfen `S01`, `S1`, `Season 1` oder `Staffel 1` heißen.
+- Folgendateien mit `SxxExx` oder `SxEx` im Namen werden direkt zugeordnet. Die Staffelnummer kommt dann aus dem Dateinamen.
+- Haben **alle** Dateien eines Staffelordners keine Kennung, gelten sie als durchnummeriert: Die Staffel kommt aus dem Ordnernamen, die Reihenfolge aus der Zahl im Dateinamen (`2` vor `10`). Jede Datei braucht eine eigene Zahl. Hat die Staffel bei TMDB genau so viele Folgen wie Dateien, werden sie der Reihe nach zugeordnet. Sind es weniger Dateien (z. B. 5 von 12), gilt die Zahl im Namen als Folgennummer. plexsort zeigt die Tabelle und verschiebt erst, wenn du im Menü **Unvollständige Staffel freigeben** wählst. Mehr Dateien als Folgen werden nie verschoben.
+- Liegt ein Staffelordner direkt im Arbeitsordner, fragt plexsort nach dem Serientitel.
+
+## Ausgabe
+
+```
+mein-ordner/
+├── Filme/
 │   └── The Man from Earth (2007) {tmdb-13363}/
 │       ├── The Man from Earth (2007) {tmdb-13363}.mkv
 │       └── poster.jpg
-└── TV-Shows/
-    └── Show Name (Year) {tmdb-ID}/
+└── Serien/
+    └── Serienname (Jahr) {tmdb-ID}/
         ├── poster.jpg
         ├── Season 00/
         └── Season 01/
-            └── Show Name (Year) - s01e01 - Episode Title.mkv
+            └── Serienname (Jahr) - s01e01 - Folgentitel.mkv
 ```
 
-The `{tmdb-ID}` tag lets Plex identify each title unambiguously.
+Der Zusatz `{tmdb-ID}` lässt Plex jeden Titel eindeutig erkennen. Die Staffelordner heißen bewusst `Season 01`, weil Plex diese Schreibweise sicher erkennt.
 
-### Plex setup
+### Plex einrichten
 
-Add `Movies` as a movie library and `TV-Shows` as a TV library. To have Plex use the downloaded posters, enable **local media assets** for those libraries.
+`Filme` als Filmbibliothek und `Serien` als Serienbibliothek hinzufügen. Damit Plex die geladenen Poster verwendet, bei diesen Bibliotheken **Lokale Medien-Assets** aktivieren.
 
-## Limitations
+## Einschränkungen
 
-- One file per movie or episode: no multi-part movies, double episodes or editions
-- External subtitle files and extras are not moved or renamed
-- Movies must be loose files in the current folder, not inside subfolders
-- `Movies` and `TV-Shows` are not scanned again, so a poster that failed to download is not retried
+- Eine Datei pro Film oder Folge: keine mehrteiligen Filme oder Editionen. Doppelfolgen nur mit `SxxExx-Exx` im Namen, nicht bei durchnummerierten Dateien
+- Extras werden nicht verschoben. Untertitel nur, wenn sie im selben Ordner liegen und genauso heißen wie das Video (`Name.de.srt`)
+- Filme müssen lose Dateien im aktuellen Ordner sein, nicht in Unterordnern
+- `Filme` und `Serien` (sowie die früheren `Movies` und `TV-Shows`) werden nicht erneut gescannt, ein fehlgeschlagener Poster-Download wird also nicht wiederholt
 
-## Development
+## Entwicklung
 
 ```sh
 git clone https://github.com/benediktschfr/plexsort.git
@@ -114,24 +140,27 @@ npm test
 node bin/plexsort.js
 ```
 
-| File             | Content                                     |
+| Datei            | Inhalt                                      |
 |------------------|---------------------------------------------|
-| `bin/plexsort.js`| Executable entry point                      |
-| `src/cli.js`     | Arguments and overall flow                  |
-| `src/ui.js`      | Interactive terminal interface              |
-| `src/library.js` | Folder scanning, naming, moving files       |
-| `src/parse.js`   | Parsing of file and folder names            |
-| `src/tmdb.js`    | TMDB API client                             |
-| `src/config.js`  | Storing the API key                         |
+| `bin/plexsort.js`| Ausführbarer Einstiegspunkt                |
+| `src/cli.js`     | Argumente, Hauptmenü und Gesamtablauf      |
+| `src/ui.js`      | Interaktive Terminaloberfläche             |
+| `src/library.js` | Ordner scannen, benennen, Dateien verschieben|
+| `src/parse.js`   | Auswerten von Datei- und Ordnernamen       |
+| `src/tmdb.js`    | TMDB-API-Client                             |
+| `src/history.js` | Rückgängig-Protokoll                         |
+| `src/i18n.js`    | Alle deutschen Texte                        |
+| `src/logo.js`    | ASCII-Logo                                  |
+| `src/config.js`  | Speichern von API-Key und Sprache          |
 
-The code is plain JavaScript (ES modules) with no build step, which is why it can be installed directly from GitHub. The interface is built with [@clack/prompts](https://github.com/bombshell-dev/clack).
+Der Code ist reines JavaScript (ES-Module) ohne Build-Schritt, deshalb lässt er sich direkt von GitHub installieren. Die Oberfläche basiert auf [@clack/prompts](https://github.com/bombshell-dev/clack).
 
-## License
+## Lizenz
 
 [MIT](LICENSE)
 
-## Attribution
+## Quellenangabe
 
-This product uses the TMDB API but is not endorsed or certified by TMDB.
+Dieses Produkt nutzt die TMDB-API, wird von TMDB aber weder unterstützt noch zertifiziert.
 
-Movie and TV data and posters are provided by [TMDB](https://www.themoviedb.org/).
+Film- und Seriendaten sowie Poster stammen von [TMDB](https://www.themoviedb.org/).
